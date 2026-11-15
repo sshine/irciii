@@ -12,6 +12,7 @@
       },
       "original": {
         "owner": "webern",
+        "ref": "v3.4.1",
         "repo": "cargo-readme",
         "type": "github"
       }

@@ -29,7 +29,7 @@
     };
 
     cargo-readme-src = {
-      url = "github:webern/cargo-readme";
+      url = "github:webern/cargo-readme/v3.4.1";
       flake = false;
     };
 

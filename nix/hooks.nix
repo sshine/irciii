@@ -12,8 +12,8 @@
     }:
     let
       # Flags to reproduce the committed README.md from the irciii crate docs.
-      # The webern/cargo-readme fork understands workspace inheritance, so no
-      # Cargo.toml materialization workaround is needed.
+      # cargo-readme 3.4.1 understands workspace inheritance, so no Cargo.toml
+      # materialization workaround is needed.
       readmeArgs = "--project-root crates/irciii --no-title --no-license --no-badges";
 
       # Reference treefmt by absolute store path: the `nix flake check` hk-check
