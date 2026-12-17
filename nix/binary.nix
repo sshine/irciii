@@ -8,7 +8,8 @@
 #
 # The hashes are of the tarballs the release publishes, so they can be checked against
 # the .sha256 assets rather than taken on faith. Systems absent from `hashes` do not get
-# the package, which is what keeps it off Darwin, since the release builds only Linux.
+# the package. Linux artifacts come from the Release workflow; the macOS artifact is
+# attached manually with `just release-macos <tag>` on a Mac.
 { ... }:
 {
   perSystem =

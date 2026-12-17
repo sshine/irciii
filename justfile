@@ -45,6 +45,7 @@ readme-check:
     cargo readme {{readme_args}} | diff - README.md
 
 release_targets := "x86_64-unknown-linux-musl aarch64-unknown-linux-musl"
+macos_target := "aarch64-apple-darwin"
 
 # Assert the release tag names the version cargo would build
 check-version version:
@@ -64,14 +65,50 @@ dist version: (check-version version)
     done
     @ls -1 dist
 
-# Print the SRI hashes nix/binary.nix pins, read from the published release.
+# The GitHub Release workflow runs on Linux and cannot build a macOS binary,
+# so this artifact is built by hand on a Mac with `just release-macos`.
+#
+# Build the macOS release tarball and its checksum into dist/
+dist-macos version: (check-version version)
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p dist
+    cargo build --release --locked --target {{macos_target}} -p irciii
+    name="irciii-{{version}}-{{macos_target}}"
+    tar -czf "dist/$name.tar.gz" -C "target/{{macos_target}}/release" irciii
+    ( cd dist && shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256" )
+    ls -1 dist
+
+# Run this on a Mac when there is no macOS CI runner; `gh` must be
+# authenticated. Uploading with --clobber makes reruns replace the assets.
+#
+# Build the macOS tarball, smoke-test it, and upload it to a GitHub release
+release-macos version: (check-version version) (dist-macos version)
+    #!/usr/bin/env bash
+    set -euo pipefail
+    name="irciii-{{version}}-{{macos_target}}"
+    smoke="$(mktemp -d)"
+    trap 'rm -rf "$smoke"' EXIT
+    tar -xzf "dist/$name.tar.gz" -C "$smoke"
+    "$smoke/irciii" --version
+    gh release upload "{{version}}" \
+        "dist/$name.tar.gz" \
+        "dist/$name.tar.gz.sha256" \
+        --clobber
+
 # Local builds are not bit-identical to the ones CI publishes, so hashing dist/
 # would give values that never match what fetchurl downloads.
+#
+# Print the SRI hashes nix/binary.nix pins, read from the published release
 release-hashes version:
-    @for target in {{release_targets}}; do \
+    @for target in {{release_targets}} {{macos_target}}; do \
+        case "$target" in \
+            *-apple-darwin) system="${target%%-*}-darwin" ;; \
+            *) system="${target%%-*}-linux" ;; \
+        esac; \
         url="https://github.com/sshine/irciii/releases/download/{{version}}/irciii-{{version}}-$target.tar.gz"; \
         hash="$(nix store prefetch-file --json --hash-type sha256 "$url" | jq -r .hash)"; \
-        printf '"%s" = "%s";\n' "${target%%-*}-linux" "$hash"; \
+        printf '"%s" = "%s";\n' "$system" "$hash"; \
     done
 
 # Run CI checks locally
