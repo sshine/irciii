@@ -21,16 +21,18 @@
     }:
     let
       release = {
-        version = "0.1.0";
+        version = "0.2.0";
         hashes = {
-          "x86_64-linux" = "sha256-vepuQtixt+Nlc2aDcgKedPV0dTBawTUH2OYReUFTtPE=";
-          "aarch64-linux" = "sha256-ZAbNjzK7t1XkY0D5SvsCFA/BjQMEBjWXFvbp2uutnp0=";
+          "x86_64-linux" = "sha256-29BsMLsj5UmXYqfnwtLejgQCbGz5b7tgVya4QB4HnAs=";
+          "aarch64-linux" = "sha256-/qOphLqZZzH/CL2PlY49e5qB5OeL+EuO0emAcXrUIuk=";
+          "aarch64-darwin" = "sha256-PfzB3e4veir9kbrlIrBPV2qzWs8e1zbr80R96+F9qhs=";
         };
       };
 
       triple = {
         "x86_64-linux" = "x86_64-unknown-linux-musl";
         "aarch64-linux" = "aarch64-unknown-linux-musl";
+        "aarch64-darwin" = "aarch64-apple-darwin";
       };
 
       tag = "v${release.version}";
