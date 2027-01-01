@@ -12,7 +12,7 @@
     rec {
       packages.default = pkgs.rustPlatform.buildRustPackage {
         pname = "irciii";
-        version = "0.2.0";
+        version = "0.3.0";
         src = ../.;
         cargoLock = {
           lockFile = ../Cargo.lock;
