@@ -775,6 +775,21 @@ mod tests {
     }
 
     #[test]
+    fn ctrl_arrow_moves_by_word() {
+        let mut state = state_with_channel();
+        for c in "alpha beta".chars() {
+            handle_event(&mut state, &key(KeyCode::Char(c), KeyModifiers::NONE));
+        }
+        handle_event(&mut state, &key(KeyCode::Left, KeyModifiers::CONTROL));
+        handle_event(&mut state, &key(KeyCode::Char('X'), KeyModifiers::NONE));
+        assert_eq!(state.input, "alpha Xbeta");
+
+        handle_event(&mut state, &key(KeyCode::Right, KeyModifiers::CONTROL));
+        handle_event(&mut state, &key(KeyCode::Char('!'), KeyModifiers::NONE));
+        assert_eq!(state.input, "alpha Xbeta!");
+    }
+
+    #[test]
     fn a_bare_h_is_still_typed() {
         let mut state = state_with_channel();
         for c in "oh".chars() {
